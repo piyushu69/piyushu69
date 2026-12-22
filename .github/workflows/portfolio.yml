@@ -1,13 +1,50 @@
 name: Daily portfolio checks
 on:
   schedule:
-    - cron: '30 3 * * *'
+    - cron: '30 3 23-31 12 *'
+    - cron: '30 3 1-21 1 *'
+    - cron: '30 5 23-31 12 *'
+    - cron: '30 5 1-21 1 *'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency: portfolio-daily
 jobs:
-  verify:
+  window:
     if: github.repository == 'piyushu69/piyushu69' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      active: ${{ steps.dates.outputs.active }}
+    steps:
+      - id: dates
+        run: |
+          today=$(TZ=Asia/Kolkata date +%Y%m%d)
+          if (( today >= 20261223 && today <= 20270121 )); then echo 'active=yes' >> "$GITHUB_OUTPUT"; fi
+  roadmap:
+    needs: window
+    if: needs.window.outputs.active == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify scheduled project and report missing work
+        env:
+          PORTFOLIO_TOKEN: ${{ secrets.PORTFOLIO_TOKEN }}
+          AUDIT: ${{ startsWith(github.event.schedule, '30 5 ') }}
+        run: |
+          if [[ "$AUDIT" == true ]]; then
+            unset PORTFOLIO_TOKEN
+          elif [[ -z "$PORTFOLIO_TOKEN" && "$GITHUB_EVENT_NAME" == schedule ]]; then
+            echo 'Local fork fallback. Verifying at 11 AM IST.'
+            exit 0
+          fi
+          python3 .github/portfolio.py
+  verify:
+    needs: window
+    if: needs.window.outputs.active == 'yes' && !startsWith(github.event.schedule, '30 5 ')
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
