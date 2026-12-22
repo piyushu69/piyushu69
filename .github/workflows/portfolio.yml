@@ -1,0 +1,35 @@
+name: Daily portfolio checks
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'piyushu69/piyushu69' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Check public pull requests and review status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo '## Upstream pull requests' >> "$GITHUB_STEP_SUMMARY"
+          gh api repos/Adi-3108/AgentsSwarm/pulls/10 --jq '"[AgentsSwarm #10](\(.html_url)) · \(if .merged then "merged" else .state end) · \(.review_comments) inline comments"' >> "$GITHUB_STEP_SUMMARY"
+          gh api -X GET search/issues -f q='is:public is:pr is:open author:piyushu69' --jq '.items[] | "- \(.html_url) · updated \(.updated_at)"' >> "$GITHUB_STEP_SUMMARY"
+      - name: Run portfolio tests and benchmarks
+        run: |
+          set -euo pipefail
+          for repo in approval-ledger evidence-search iris-serve; do
+            git clone --depth=1 --branch main "https://github.com/piyushu69/$repo.git"
+            (
+              cd "$repo"
+              python3 -m venv .venv
+              if test -f requirements.txt; then .venv/bin/pip install -q -r requirements.txt; fi
+              .venv/bin/python -m unittest -v
+              echo "### $repo · $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+              .venv/bin/python bench.py | tee -a "$GITHUB_STEP_SUMMARY"
+            )
+          done
