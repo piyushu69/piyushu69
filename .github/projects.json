@@ -1,0 +1,182 @@
+[
+  {
+    "project": "Adi-3108/AgentsSwarm",
+    "id": 1261543431,
+    "license": null,
+    "goal": "Trace a request that has already executed. Check that a repeat approval returns HTTP 400 and never calls the action again."
+  },
+  {
+    "project": "karpathy/micrograd",
+    "id": 255231293,
+    "license": "MIT",
+    "goal": "For y = x² + x at x = 3, compare the computed gradient with 7 and a finite difference."
+  },
+  {
+    "project": "scikit-learn/scikit-learn",
+    "id": 843222,
+    "license": "BSD-3-Clause",
+    "goal": "Train logistic regression on Iris. Compare macro F1 against a majority baseline on a stratified split."
+  },
+  {
+    "project": "dmlc/xgboost",
+    "id": 16587283,
+    "license": "Apache-2.0",
+    "goal": "Reuse the Iris split. Compare depth 2 and 5 on validation F1 and fit time."
+  },
+  {
+    "project": "optuna/optuna",
+    "id": 122299416,
+    "license": "MIT",
+    "goal": "Run ten seeded trials. Keep the test set untouched until one configuration wins."
+  },
+  {
+    "project": "shap/shap",
+    "id": 74505259,
+    "license": "MIT",
+    "goal": "Explain two misclassifications and check that feature contributions plus the base value recover the raw score."
+  },
+  {
+    "project": "fairlearn/fairlearn",
+    "id": 133444044,
+    "license": "MIT",
+    "goal": "On synthetic groups, report false negative rates and group sizes at two thresholds."
+  },
+  {
+    "project": "pgmpy/pgmpy",
+    "id": 12968651,
+    "license": "MIT",
+    "goal": "Build rain → wet grass ← sprinkler. Compute how observing the sprinkler changes the rain posterior."
+  },
+  {
+    "project": "networkx/networkx",
+    "id": 890377,
+    "license": "NOASSERTION",
+    "goal": "Compare A* with Dijkstra on a grid with obstacles. Verify identical shortest path costs."
+  },
+  {
+    "project": "pytorch/examples",
+    "id": 66424871,
+    "license": "BSD-3-Clause",
+    "goal": "Run a small MNIST training subset. Plot training and validation loss for two learning rates."
+  },
+  {
+    "project": "opencv/opencv",
+    "id": 5108051,
+    "license": "Apache-2.0",
+    "goal": "Vary Canny thresholds on the same photo and report the share of edge pixels."
+  },
+  {
+    "project": "pytorch/vision",
+    "id": 73328905,
+    "license": "BSD-3-Clause",
+    "goal": "Freeze a vision backbone. Train a small classifier and inspect three mistakes."
+  },
+  {
+    "project": "explosion/spaCy",
+    "id": 21467110,
+    "license": "MIT",
+    "goal": "Write a rule-based entity recognizer for project names and measure precision and recall on 20 original sentences."
+  },
+  {
+    "project": "huggingface/tokenizers",
+    "id": 219035799,
+    "license": "Apache-2.0",
+    "goal": "Train a small BPE vocabulary and compare token counts for equivalent English and Hindi phrases."
+  },
+  {
+    "project": "karpathy/nanoGPT",
+    "id": 582822129,
+    "license": "MIT",
+    "goal": "Trace tensor dimensions in a tiny GPT forward pass. Test whether changing a future token affects earlier logits."
+  },
+  {
+    "project": "huggingface/transformers",
+    "id": 155220641,
+    "license": "Apache-2.0",
+    "goal": "Compare greedy and sampled completions on five prompts with a small local model. Record latency and repetition."
+  },
+  {
+    "project": "huggingface/peft",
+    "id": 570384908,
+    "license": "Apache-2.0",
+    "goal": "Attach LoRA to a tiny model and report trainable versus total parameters before and after."
+  },
+  {
+    "project": "huggingface/sentence-transformers",
+    "id": 198616978,
+    "license": "Apache-2.0",
+    "goal": "Rank 20 short documents for five questions. Compare semantic search with word overlap."
+  },
+  {
+    "project": "facebookresearch/faiss",
+    "id": 81227005,
+    "license": "MIT",
+    "goal": "Check exact nearest neighbours against brute force and time 100 queries."
+  },
+  {
+    "project": "deepset-ai/haystack",
+    "id": 221654678,
+    "license": "Apache-2.0",
+    "goal": "Build a local document pipeline. Include citations and one question the corpus cannot answer."
+  },
+  {
+    "project": "vibrantlabsai/ragas",
+    "id": 637924634,
+    "license": "Apache-2.0",
+    "goal": "Label supporting passages for ten queries. Compare context recall at k = 1 and k = 3."
+  },
+  {
+    "project": "langchain-ai/langgraph",
+    "id": 676672661,
+    "license": "MIT",
+    "goal": "Pause a workflow for approval, resume from a checkpoint and check that a mock action runs once."
+  },
+  {
+    "project": "openai/whisper",
+    "id": 537603333,
+    "license": "MIT",
+    "goal": "Transcribe a short recording of your own voice. Compare word error rates before and after adding noise."
+  },
+  {
+    "project": "huggingface/diffusers",
+    "id": 498011141,
+    "license": "Apache-2.0",
+    "goal": "Use a tiny pipeline and fixed seed to compare two step counts. Record runtime and visible artifacts."
+  },
+  {
+    "project": "Farama-Foundation/Gymnasium",
+    "id": 534011733,
+    "license": "MIT",
+    "goal": "Run 30 seeded CartPole episodes with random actions and report mean return and spread."
+  },
+  {
+    "project": "DLR-RM/stable-baselines3",
+    "id": 261372860,
+    "license": "MIT",
+    "goal": "Train a short PPO run and compare it with the random baseline on the same evaluation seeds."
+  },
+  {
+    "project": "sktime/sktime",
+    "id": 156401841,
+    "license": "BSD-3-Clause",
+    "goal": "Forecast a seasonal series with rolling windows and compare MAE with a seasonal naive baseline."
+  },
+  {
+    "project": "recommenders-team/recommenders",
+    "id": 149430917,
+    "license": "MIT",
+    "goal": "Hold out the latest interaction per user and compare popularity with collaborative filtering using hit rate at 10."
+  },
+  {
+    "project": "mlflow/mlflow",
+    "id": 136202695,
+    "license": "Apache-2.0",
+    "goal": "Track the Iris runs with parameters, dataset version and F1. Reproduce the best run locally."
+  },
+  {
+    "project": "bentoml/BentoML",
+    "id": 178976529,
+    "license": "Apache-2.0",
+    "goal": "Serve the Iris classifier locally. Test malformed input, compare predictions with offline results and measure p95 latency."
+  }
+]
