@@ -10,6 +10,27 @@ I enjoy solving complex engineering problems, understanding why systems fail, an
 
 [![Piyush Upadhyay · Software engineer · Explore my interactive portfolio](https://raw.githubusercontent.com/piyushu69/piyushu69/main/portfolio.png)](https://piyushu69.github.io/)
 
+## Professional Experience
+
+### [Nirvana Solutions · Software Engineer](https://piyushu69.github.io/#experience)
+*August 2023 – Present · Gurugram, India*
+
+- Built **60 MCP tools** connecting ChatGPT and Claude to NirvanaOne and Snowflake. I used role checks and isolated workspace context to protect tenant data.
+- Co-designed and built **8+ .NET microservices** for trading, positions, compliance and real-time P&L. I improved SQL Server query performance by **30%** and streamed live updates to React dashboards through SignalR.
+- Combined pgvector retrieval and live APIs in a trading assistant, and deployed Python agents for client processing and end-of-day checks.
+- **[Java FIX gateway](https://piyushu69.github.io/#fix) · In design** — I’m designing an inbound execution gateway that handles broker replays, corrections and reconciliation without double-booking trades.
+
+**Software Developer Intern · Nirvana Solutions** · January – June 2023
+
+I built a T+1 trade reconciliation module and improved React and Power BI reports.
+
+## Personal Projects
+
+- **[CareerPilot](https://piyushu69.github.io/#careerpilot)** — My private macOS app ranks job openings, prepares tailored résumés and helps fill forms. I review each application before submission.
+- **[Approval Ledger](https://github.com/piyushu69/approval-ledger)** — I test what happens when 32 requests compete to approve the same decision.
+- **[Evidence Search](https://github.com/piyushu69/evidence-search)** — I compare search results and measure when the system should decline to answer.
+- **[Iris Serve](https://github.com/piyushu69/iris-serve)** — I serve a classifier through FastAPI and inspect its errors on held-out samples.
+
 ## What I Work On
 
 - **Agentic AI & MCP** — Tool calling, multi-agent systems, context management, and enterprise AI integrations.
@@ -79,7 +100,7 @@ I updated the [test implementation](https://github.com/piyushu69/AgentsSwarm/blo
 
 ## Let's Connect
 
-[LinkedIn](https://www.linkedin.com/in/piyush-kumar-upadhyay-96e988225) · [GitHub](https://github.com/piyushu69) · [Interactive portfolio](https://piyushu69.github.io/)
+[LinkedIn](https://www.linkedin.com/in/piyush-kumar-upadhyay-96a988225) · [GitHub](https://github.com/piyushu69) · [Interactive portfolio](https://piyushu69.github.io/)
 
 ---
 
