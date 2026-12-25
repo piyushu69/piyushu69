@@ -2,9 +2,9 @@ name: Daily portfolio checks
 on:
   schedule:
     - cron: '30 3 23-31 12 *'
-    - cron: '30 3 1-21 1 *'
+    - cron: '30 3 1-23 1 *'
     - cron: '30 5 23-31 12 *'
-    - cron: '30 5 1-21 1 *'
+    - cron: '30 5 1-23 1 *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
       - id: dates
         run: |
           today=$(TZ=Asia/Kolkata date +%Y%m%d)
-          if (( today >= 20261223 && today <= 20270121 )); then echo 'active=yes' >> "$GITHUB_OUTPUT"; fi
+          if (( today >= 20261223 && today <= 20270123 )); then echo 'active=yes' >> "$GITHUB_OUTPUT"; fi
   roadmap:
     needs: window
     if: needs.window.outputs.active == 'yes'
