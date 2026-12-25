@@ -18,7 +18,7 @@ I enjoy solving complex engineering problems, understanding why systems fail, an
 - Built **60 MCP tools** connecting ChatGPT and Claude to NirvanaOne and Snowflake. I used role checks and isolated workspace context to protect tenant data.
 - Co-designed and built **8+ .NET microservices** for trading, positions, compliance and real-time P&L. I improved SQL Server query performance by **30%** and streamed live updates to React dashboards through SignalR.
 - Combined pgvector retrieval and live APIs in a trading assistant, and deployed Python agents for client processing and end-of-day checks.
-- **[Java FIX gateway](https://piyushu69.github.io/#fix) · In design** — I’m designing an inbound execution gateway that handles broker replays, corrections and reconciliation without double-booking trades.
+- **[FIX Gateway](https://piyushu69.github.io/#fix)** — I built a Java and Spring Boot gateway with separate services for broker execution processing, compliance checks and reconciliation.
 
 **Software Developer Intern · Nirvana Solutions** · January – June 2023
 
@@ -43,16 +43,18 @@ I built a T+1 trade reconciliation module and improved React and Power BI report
 
 | Domain              | Technologies                                        |
 | ------------------- | --------------------------------------------------- |
-| Languages           | C#, Python, TypeScript, JavaScript, Java, SQL       |
-| AI & Agents         | MCP, FastMCP, LangChain, LangGraph, OpenAI, Claude  |
-| Backend             | .NET, ASP.NET Core, FastAPI, REST, GraphQL, SignalR |
-| Frontend            | React, TypeScript, AG Grid                          |
-| Distributed Systems | Kafka, Redis, Garnet, YARP                          |
-| Data & Retrieval    | PostgreSQL, SQL Server, Snowflake, pgvector, Qdrant |
-| Infrastructure      | Azure, Docker, Kubernetes, CI/CD                    |
-| Security            | OAuth 2.0, Entra ID, RBAC, JWT, RLS                 |
+| Languages | C#, Python, Java, TypeScript, JavaScript, SQL |
+| AI & agents | MCP, FastMCP, LangChain, LangGraph, LLM orchestration, multi-agent systems, tool calling, OpenAI, Claude |
+| RAG & search | RAG, hybrid search, vector embeddings, reranking, pgvector, Qdrant |
+| AI evaluation | LangSmith, Langfuse, RAGAS, structured outputs, prompt engineering |
+| Backend & APIs | .NET 8/9/10, ASP.NET Core, Spring Boot, FastAPI, Entity Framework Core, REST APIs, GraphQL, YARP, SignalR |
+| Frontend | React, AG Grid, HTML, CSS, JavaScript |
+| System design | Distributed systems, microservices, event-driven architecture, multi-tenancy, HLD/LLD |
+| Data & messaging | PostgreSQL, SQL Server, Snowflake, MongoDB, Kafka, RabbitMQ, Redis, Garnet, FIX |
+| Cloud & DevOps | Azure, Docker, Kubernetes, Azure DevOps, CI/CD, Git, OpenTelemetry |
+| Security | OAuth 2.0, Entra ID, JWT, RBAC, RLS, OBO token exchange, OWASP |
 
-## Open Source Contributions
+## Achievements & Open Source Contributions
 
 ### [micrograd — PR #138](https://github.com/karpathy/micrograd/pull/138)
 
