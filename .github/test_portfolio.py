@@ -6,7 +6,7 @@ import portfolio
 
 
 class AuditTest(TestCase):
-    def check(self, timestamp, day=4, parent=255231293):
+    def check(self, timestamp, day=5, parent=255231293):
         project = portfolio.PROJECTS[1]
         with patch.object(portfolio, "TOKEN", None), patch.object(
             portfolio, "api"
@@ -37,19 +37,29 @@ class AuditTest(TestCase):
             self.assertEqual(api.call_count, 3)
 
     def test_recovery_today_in_india(self):
-        self.check("2026-12-25T18:53:51Z")
+        self.check("2026-12-26T18:53:51Z")
 
     def test_yesterdays_fork_does_not_count(self):
         with self.assertRaisesRegex(RuntimeError, "Missing scheduled fork"):
-            self.check("2026-12-25T18:29:59Z")
+            self.check("2026-12-26T18:29:59Z")
 
     def test_wrong_parent(self):
         with self.assertRaisesRegex(RuntimeError, "mismatch"):
-            self.check("2026-12-25T18:53:51Z", parent=123)
+            self.check("2026-12-26T18:53:51Z", parent=123)
+
+    def test_last_two_days_are_active(self):
+        for day in (31, 32):
+            with self.assertRaisesRegex(RuntimeError, "Missing scheduled fork"):
+                self.check("2026-12-25T18:53:51Z", day=day)
+
+    def test_after_deadline(self):
+        with patch.object(portfolio, "api") as api:
+            portfolio.run(portfolio.END + timedelta(days=1))
+            api.assert_not_called()
 
     def test_final_day_shortfall_is_reported(self):
         with self.assertRaisesRegex(RuntimeError, "Missing scheduled fork"):
-            self.check("2027-01-21T01:00:00Z", day=30)
+            self.check("2027-01-23T01:00:00Z", day=32)
 
 
 class PermissionTest(TestCase):

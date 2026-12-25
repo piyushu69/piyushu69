@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 OWNER = "piyushu69"
 IST = ZoneInfo("Asia/Kolkata")
 START = date(2026, 12, 23)
+END = date(2027, 1, 23)
 PROJECTS = json.loads(Path(__file__).with_name("projects.json").read_text())
 TOKEN = os.getenv("PORTFOLIO_TOKEN")
 
@@ -54,9 +55,10 @@ def verify(fork, project):
 
 
 def run(today):
-    day = (today - START).days + 1
-    if not 1 <= day <= 30:
+    if not START <= today <= END:
         return
+    # December 24 and 25 were missed. Keep the original project order.
+    day = 1 + max(0, (today - date(2026, 12, 25)).days)
     if TOKEN:
         if api("user")["login"] != OWNER:
             raise RuntimeError("Wrong account")
@@ -83,7 +85,7 @@ def run(today):
                 completed_today = True
             continue
         print("Outstanding project:", source, flush=True)
-        if completed_today and day < len(PROJECTS):
+        if completed_today and today < END:
             print(
                 f"::warning::Daily fork verified. {index}/{len(PROJECTS)} complete. Next: {source}. Behind schedule by {day-index}."
             )
