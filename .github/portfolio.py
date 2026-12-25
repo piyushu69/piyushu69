@@ -46,6 +46,10 @@ def run(today):
     day = (today - START).days + 1
     if not 1 <= day <= 30:
         return
+    if TOKEN:
+        if api("user")["login"] != OWNER:
+            raise RuntimeError("Wrong account")
+        print("Authenticated as", OWNER, flush=True)
     existing = api("users/" + OWNER + "/repos?type=owner&per_page=100&sort=created")
     names = {repo["name"].lower(): repo for repo in existing}
     created = any(
@@ -61,7 +65,20 @@ def run(today):
         if name.lower() in names:
             if not names[name.lower()]["fork"]:
                 raise RuntimeError("Existing non-fork at " + name)
-            verify(api(target), project)
+            fork = api(target)
+            verify(fork, project)
+            # Migrate the original fork label once, leaving later manual edits intact.
+            if (
+                TOKEN
+                and source == "karpathy/micrograd"
+                and fork.get("description")
+                == "Contribution fork of karpathy/micrograd • Fixes one-shot iterator inputs across neurons and tests outputs, gradients and remaining values."
+            ):
+                label = "Piyush Upadhyay · Contribution to karpathy/micrograd · PR #138 shares iterator inputs across neurons and checks the gradients."
+                result = api(target, {"description": label}, method="PATCH")
+                if result.get("description") != label:
+                    raise RuntimeError("Fork description update failed")
+                print("Verified fork metadata write on", target)
             timestamp = datetime.fromisoformat(names[name.lower()]["created_at"])
             if timestamp.astimezone(IST).date() == today:
                 completed_today = True
@@ -78,8 +95,6 @@ def run(today):
             )
         if created:
             raise RuntimeError("One fork already created today. Backlog remains.")
-        if api("user")["login"] != OWNER:
-            raise RuntimeError("Wrong account")
         upstream = api("repos/" + source)
         if (
             upstream["id"] != project["id"]
