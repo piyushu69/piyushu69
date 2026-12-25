@@ -1,25 +1,29 @@
-# Piyush Kumar Upadhyay
+# Piyush Upadhyay
 
-I build Python tools for AI workflows and web applications. I’m currently working on safe retries for agent actions, search that knows when to abstain, and reproducible model serving.
-
-## Selected projects
-
-| Project | What you can try | Result |
-| --- | --- | --- |
-| [Approval Ledger](https://github.com/piyushu69/approval-ledger) | Race 32 approval attempts against a SQLite queue. | One decision succeeded in each of 10 runs. |
-| [Evidence Search](https://github.com/piyushu69/evidence-search) | Ask a question against a sample handbook and inspect the source. | TF-IDF answered or abstained correctly on 11 of 13 cases. Word overlap scored 8. |
-| [Iris Serve](https://github.com/piyushu69/iris-serve) | Run a FastAPI classifier and compare its predictions with the offline model. | All 30 predictions matched. Holdout macro F1 was 0.933. |
-
-Each repository includes a runnable demo, tests and a benchmark. I use Codex to help develop and test these projects.
+I build Python tools for AI workflows. I like starting with a failure I can reproduce, then writing a test that would catch it next time.
 
 ## Open source
 
-[micrograd · Pull request #138](https://github.com/karpathy/micrograd/pull/138) — Fixed a case where the first neuron consumed the input iterator, leaving the others with only their biases. The regression test checks outputs, gradients and unused inputs.
+**[micrograd · PR #138](https://github.com/karpathy/micrograd/pull/138)**
 
-[AgentsSwarm · Pull request #10](https://github.com/Adi-3108/AgentsSwarm/pull/10) — Updated an approval test to use the route’s database dependency. It checks that a repeated approval returns HTTP 400 and leaves the approval gate and event bus untouched.
+Two neurons with the same weights gave different results when they shared an iterator. The first consumed the inputs. My proposed fix shares just the values the layer needs. [The regression test](https://github.com/piyushu69/micrograd/blob/fix/layer-iterator-input/test/test_nn.py) checks both outputs, the input gradients and the next unused value.
 
-## Earlier web projects
+**[AgentsSwarm · PR #10](https://github.com/Adi-3108/AgentsSwarm/pull/10)**
 
-[Let's Blog](https://github.com/piyushu69/Lets-Blog) · Angular blog interface<br>
-[Issue Management System](https://github.com/piyushu69/Issue_Management_system) · JavaScript issue board<br>
-[Resume Builder](https://github.com/piyushu69/Resume-Builder) · HTML and CSS résumé page
+The original approval test failed before it reached the route. I passed the database dependency directly and [checked that a repeated approval](https://github.com/piyushu69/AgentsSwarm/blob/workstream/4a-approval-test/backend/tests/unit/test_m4_approval_gate.py) returns HTTP 400 without releasing the gate or creating an event bus.
+
+## Projects you can run locally
+
+| Project | Question | What I measured |
+| --- | --- | --- |
+| [Approval Ledger](https://github.com/piyushu69/approval-ledger) | What happens when eight workers try to approve the same request? | One successful decision per run across ten batches of 32 attempts on eight threads. |
+| [Evidence Search](https://github.com/piyushu69/evidence-search) | When should search decline to answer? | TF-IDF picked the right source or abstained in 11 of 13 cases. Raw word overlap got 8. |
+| [Iris Serve](https://github.com/piyushu69/iris-serve) | Does an API preserve the model’s predictions? | All 30 holdout responses matched offline predictions. Macro F1 was 0.933. |
+
+[Daily tests and benchmarks](https://github.com/piyushu69/piyushu69/actions/workflows/portfolio.yml) · [AI study plan](https://github.com/piyushu69/piyushu69/blob/main/.github/projects.json)
+
+I use Codex to help write, test and document these projects. My study forks keep their upstream attribution. The pull requests above show the changes I’ve proposed.
+
+## Earlier work
+
+[Angular blog](https://github.com/piyushu69/Lets-Blog) · [JavaScript issue board](https://github.com/piyushu69/Issue_Management_system) · [Java practice](https://github.com/piyushu69/LeetCode) · [Python lab](https://github.com/piyushu69/python-lab)
