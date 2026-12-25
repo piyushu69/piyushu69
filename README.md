@@ -14,6 +14,8 @@ Each repository includes a runnable demo, tests and a benchmark. I use Codex to 
 
 ## Open source
 
+[micrograd · Pull request #138](https://github.com/karpathy/micrograd/pull/138) — Fixed a case where the first neuron consumed the input iterator, leaving the others with only their biases. The regression test checks outputs, gradients and unused inputs.
+
 [AgentsSwarm · Pull request #10](https://github.com/Adi-3108/AgentsSwarm/pull/10) — Updated an approval test to use the route’s database dependency. It checks that a repeated approval returns HTTP 400 and leaves the approval gate and event bus untouched.
 
 ## Earlier web projects
