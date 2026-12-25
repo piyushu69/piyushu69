@@ -1,6 +1,10 @@
-# Piyush Upadhyay
+[![Piyush Upadhyay · Software engineer · Explore my interactive portfolio](https://raw.githubusercontent.com/piyushu69/piyushu69/main/portfolio.png)](https://piyushu69.github.io/)
 
-I build Python tools for AI workflows. I like starting with a failure I can reproduce, then writing a test that would catch it next time.
+[**Interactive portfolio ↗**](https://piyushu69.github.io/) &nbsp; · &nbsp; [Open-source work](#open-source) &nbsp; · &nbsp; [Projects](#projects-you-can-run-locally) &nbsp; · &nbsp; [![Daily portfolio checks](https://github.com/piyushu69/piyushu69/actions/workflows/portfolio.yml/badge.svg)](https://github.com/piyushu69/piyushu69/actions/workflows/portfolio.yml)
+
+I’m **Piyush Upadhyay**, a software engineer working on Python backends and AI applications. I like starting with a failure I can reproduce, then writing a test that would catch it next time.
+
+[Replay 32 competing approvals](https://piyushu69.github.io/#work), adjust a search model’s cutoff, or inspect the two mistakes my Iris classifier made. The [site source](https://github.com/piyushu69/piyushu69.github.io) includes the recorded data and a custom 3D canvas renderer.
 
 ## Open source
 
@@ -24,6 +28,12 @@ The original approval test failed before it reached the route. I passed the data
 
 I use Codex to help write, test and document these projects. My study forks keep their upstream attribution. The pull requests above show the changes I’ve proposed.
 
-## Earlier work
+## Background
 
-[Angular blog](https://github.com/piyushu69/Lets-Blog) · [JavaScript issue board](https://github.com/piyushu69/Issue_Management_system) · [Java practice](https://github.com/piyushu69/LeetCode) · [Python lab](https://github.com/piyushu69/python-lab)
+I studied computer science and engineering at GLA University. My earlier work includes Java and Android development at Spark Foundation and web development as a software engineering trainee at Nirvana Solutions.
+
+**Practice archive** · [24 Java solutions](https://github.com/piyushu69/LeetCode) · [Python exercises](https://github.com/piyushu69/python-lab) · [Web development practicals](https://github.com/piyushu69/Fullstack_assignment12)
+
+## Earlier web projects
+
+[Angular blog](https://github.com/piyushu69/Lets-Blog) · [JavaScript issue board](https://github.com/piyushu69/Issue_Management_system) · [Résumé layout](https://github.com/piyushu69/Resume-Builder)
