@@ -1,39 +1,86 @@
+# Hi, I'm Piyush Upadhyay 👋
+
+**Software Development Engineer | Full Stack AI Engineer**
+
+I build intelligent applications, scalable backend systems, and production-grade AI infrastructure.
+
+With 4 years of engineering experience, I work at the intersection of distributed systems, full stack development, and agentic AI. I connect large language models with real-world data, enterprise services, and business workflows.
+
+I enjoy solving complex engineering problems, understanding why systems fail, and building solutions that remain reliable at scale.
+
 [![Piyush Upadhyay · Software engineer · Explore my interactive portfolio](https://raw.githubusercontent.com/piyushu69/piyushu69/main/portfolio.png)](https://piyushu69.github.io/)
 
-[**Interactive portfolio ↗**](https://piyushu69.github.io/) &nbsp; · &nbsp; [Open-source work](#open-source) &nbsp; · &nbsp; [Projects](#projects-you-can-run-locally) &nbsp; · &nbsp; [![Daily portfolio checks](https://github.com/piyushu69/piyushu69/actions/workflows/portfolio.yml/badge.svg)](https://github.com/piyushu69/piyushu69/actions/workflows/portfolio.yml)
+## What I Work On
 
-I’m **Piyush Upadhyay**, a software engineer working on Python backends and AI applications. I like starting with a failure I can reproduce, then writing a test that would catch it next time.
+- **Agentic AI & MCP** — Tool calling, multi-agent systems, context management, and enterprise AI integrations.
+- **Backend & Distributed Systems** — Microservices, event-driven architecture, caching, concurrency, and fault tolerance.
+- **RAG & LLM Applications** — Hybrid search, vector databases, retrieval pipelines, evaluation, and orchestration.
+- **Full Stack Engineering** — Real-time dashboards, scalable APIs, and enterprise applications.
+- **Workflow Automation** — Intelligent agents that automate complex business processes.
 
-[Replay 32 competing approvals](https://piyushu69.github.io/#work), adjust a search model’s cutoff, or inspect the two mistakes my Iris classifier made. The [site source](https://github.com/piyushu69/piyushu69.github.io) includes the recorded data and a custom 3D canvas renderer.
+## Technical Stack
 
-## Open source
+| Domain              | Technologies                                        |
+| ------------------- | --------------------------------------------------- |
+| Languages           | C#, Python, TypeScript, JavaScript, Java, SQL       |
+| AI & Agents         | MCP, FastMCP, LangChain, LangGraph, OpenAI, Claude  |
+| Backend             | .NET, ASP.NET Core, FastAPI, REST, GraphQL, SignalR |
+| Frontend            | React, TypeScript, AG Grid                          |
+| Distributed Systems | Kafka, Redis, Garnet, YARP                          |
+| Data & Retrieval    | PostgreSQL, SQL Server, Snowflake, pgvector, Qdrant |
+| Infrastructure      | Azure, Docker, Kubernetes, CI/CD                    |
+| Security            | OAuth 2.0, Entra ID, RBAC, JWT, RLS                 |
 
-**[micrograd · PR #138](https://github.com/karpathy/micrograd/pull/138)**
+## Open Source Contributions
 
-Two neurons with the same weights gave different results when they shared an iterator. The first consumed the inputs. My proposed fix shares just the values the layer needs. [The regression test](https://github.com/piyushu69/micrograd/blob/fix/layer-iterator-input/test/test_nn.py) checks both outputs, the input gradients and the next unused value.
+### [micrograd — PR #138](https://github.com/karpathy/micrograd/pull/138)
 
-**[AgentsSwarm · PR #10](https://github.com/Adi-3108/AgentsSwarm/pull/10)**
+**Iterator consumption and neural network correctness**
 
-The original approval test failed before it reached the route. I passed the database dependency directly and [checked that a repeated approval](https://github.com/piyushu69/AgentsSwarm/blob/workstream/4a-approval-test/backend/tests/unit/test_m4_approval_gate.py) returns HTTP 400 without releasing the gate or creating an event bus.
+I found that neurons with identical weights produced different outputs when they shared the same input iterator. The first neuron consumed values that the others still needed.
 
-## Projects you can run locally
+I proposed a fix that reuses the required inputs across neurons and leaves the remaining iterator values untouched.
 
-| Project | Question | What I measured |
-| --- | --- | --- |
-| [Approval Ledger](https://github.com/piyushu69/approval-ledger) | What happens when eight workers try to approve the same request? | One successful decision per run across ten batches of 32 attempts on eight threads. |
-| [Evidence Search](https://github.com/piyushu69/evidence-search) | When should search decline to answer? | TF-IDF picked the right source or abstained in 11 of 13 cases. Raw word overlap got 8. |
-| [Iris Serve](https://github.com/piyushu69/iris-serve) | Does an API preserve the model’s predictions? | All 30 holdout responses matched offline predictions. Macro F1 was 0.933. |
+I added a [regression test](https://github.com/piyushu69/micrograd/blob/fix/layer-iterator-input/test/test_nn.py) covering three cases.
 
-[Daily tests and benchmarks](https://github.com/piyushu69/piyushu69/actions/workflows/portfolio.yml) · [AI study plan](https://github.com/piyushu69/piyushu69/blob/main/.github/projects.json)
+- Forward-pass output consistency.
+- Input gradient correctness.
+- Preservation of unused iterator values.
 
-I use Codex to help write, test and document these projects. My study forks keep their upstream attribution. The pull requests above show the changes I’ve proposed.
+### [AgentsSwarm — PR #10](https://github.com/Adi-3108/AgentsSwarm/pull/10)
 
-## Background
+**Agent approval gates and state-transition reliability**
 
-I studied computer science and engineering at GLA University. My earlier work includes Java and Android development at Spark Foundation and web development as a software engineering trainee at Nirvana Solutions.
+I identified a dependency injection issue that prevented the approval test from reaching the intended route logic.
 
-**Practice archive** · [24 Java solutions](https://github.com/piyushu69/LeetCode) · [Python exercises](https://github.com/piyushu69/python-lab) · [Web development practicals](https://github.com/piyushu69/Fullstack_assignment12)
+I updated the [test implementation](https://github.com/piyushu69/AgentsSwarm/blob/workstream/4a-approval-test/backend/tests/unit/test_m4_approval_gate.py) to check three outcomes for repeated approval requests.
 
-## Earlier web projects
+- The route returns HTTP 400.
+- The approval gate stays closed.
+- No event bus is created.
 
-[Angular blog](https://github.com/piyushu69/Lets-Blog) · [JavaScript issue board](https://github.com/piyushu69/Issue_Management_system) · [Résumé layout](https://github.com/piyushu69/Resume-Builder)
+## Engineering Philosophy
+
+- Reproduce the failure before attempting the fix.
+- Design for failure as well as the happy path.
+- Treat security and tenant isolation as architectural requirements.
+- Measure performance instead of assuming it.
+- Write regression tests that prevent problems from returning.
+- Keep systems simple, maintainable, and observable.
+
+## Currently Exploring
+
+- Production-grade agentic architectures
+- AI evaluation and observability
+- Distributed agent orchestration
+- Context and memory management
+- LLM inference and performance optimization
+- Reliable, secure AI-native applications
+
+## Let's Connect
+
+[LinkedIn](https://www.linkedin.com/in/piyush-kumar-upadhyay-96e988225) · [GitHub](https://github.com/piyushu69) · [Interactive portfolio](https://piyushu69.github.io/)
+
+---
+
+*Build intelligent systems. Engineer for reliability. Keep learning.*
