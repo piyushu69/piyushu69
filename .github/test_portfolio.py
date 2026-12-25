@@ -1,0 +1,52 @@
+from datetime import timedelta
+from unittest import TestCase
+from unittest.mock import patch
+
+import portfolio
+
+
+class AuditTest(TestCase):
+    def check(self, timestamp, day=4, parent=255231293):
+        project = portfolio.PROJECTS[1]
+        with patch.object(portfolio, "TOKEN", None), patch.object(
+            portfolio, "api"
+        ) as api:
+            api.side_effect = [
+                [
+                    dict(
+                        name="AgentsSwarm", fork=True, created_at="2026-12-22T18:36:14Z"
+                    ),
+                    dict(
+                        name=project["project"].split("/")[1],
+                        fork=True,
+                        created_at=timestamp,
+                    ),
+                ],
+                dict(
+                    parent=dict(id=portfolio.PROJECTS[0]["id"]),
+                    private=False,
+                    owner=dict(login=portfolio.OWNER),
+                ),
+                dict(
+                    parent=dict(id=parent),
+                    private=False,
+                    owner=dict(login=portfolio.OWNER),
+                ),
+            ]
+            portfolio.run(portfolio.START + timedelta(days=day - 1))
+            self.assertEqual(api.call_count, 3)
+
+    def test_recovery_today_in_india(self):
+        self.check("2026-12-25T18:53:51Z")
+
+    def test_yesterdays_fork_does_not_count(self):
+        with self.assertRaisesRegex(RuntimeError, "Missing scheduled fork"):
+            self.check("2026-12-25T18:29:59Z")
+
+    def test_wrong_parent(self):
+        with self.assertRaisesRegex(RuntimeError, "mismatch"):
+            self.check("2026-12-25T18:53:51Z", parent=123)
+
+    def test_final_day_shortfall_is_reported(self):
+        with self.assertRaisesRegex(RuntimeError, "Missing scheduled fork"):
+            self.check("2027-01-21T01:00:00Z", day=30)

@@ -53,17 +53,25 @@ def run(today):
         and datetime.fromisoformat(repo["created_at"]).astimezone(IST).date() == today
         for repo in existing
     )
-    for project in PROJECTS[:day]:
+    completed_today = False
+    for index, project in enumerate(PROJECTS[:day]):
         source = project["project"]
         name = source.split("/")[1]
         target = "repos/" + OWNER + "/" + name
         if name.lower() in names:
             if not names[name.lower()]["fork"]:
                 raise RuntimeError("Existing non-fork at " + name)
-            if project == PROJECTS[day - 1]:
-                verify(api(target), project)
+            verify(api(target), project)
+            timestamp = datetime.fromisoformat(names[name.lower()]["created_at"])
+            if timestamp.astimezone(IST).date() == today:
+                completed_today = True
             continue
         print("Outstanding project:", source, flush=True)
+        if completed_today and day < len(PROJECTS):
+            print(
+                f"::warning::Daily fork verified. {index}/{len(PROJECTS)} complete. Next: {source}. Behind schedule by {day-index}."
+            )
+            return
         if not TOKEN:
             raise RuntimeError(
                 "Missing scheduled fork. Check the local run or authorize the cloud fork credential."
