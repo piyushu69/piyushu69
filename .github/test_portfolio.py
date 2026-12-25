@@ -50,3 +50,22 @@ class AuditTest(TestCase):
     def test_final_day_shortfall_is_reported(self):
         with self.assertRaisesRegex(RuntimeError, "Missing scheduled fork"):
             self.check("2027-01-21T01:00:00Z", day=30)
+
+
+class PermissionTest(TestCase):
+    def query(self, scope):
+        import io
+
+        response = io.BytesIO(b'{"login":"piyushu69"}')
+        response.headers = {"X-OAuth-Scopes": scope}
+        with patch.object(portfolio, "TOKEN", "test-only"), patch.object(
+            portfolio, "urlopen", return_value=response
+        ):
+            return portfolio.api("user")
+
+    def test_public_write_scope(self):
+        self.assertEqual(self.query("read:user, public_repo")["login"], portfolio.OWNER)
+
+    def test_read_only_token(self):
+        with self.assertRaisesRegex(RuntimeError, "write access"):
+            self.query("read:user")

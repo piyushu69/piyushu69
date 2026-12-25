@@ -26,6 +26,17 @@ def api(path, data=None, method=None, optional=False):
     )
     try:
         with urlopen(request, timeout=25) as response:
+            if path == "user" and TOKEN:
+                expires = response.headers.get("GitHub-Authentication-Token-Expiration")
+                if expires:
+                    print("Cloud credential expires", expires)
+                scopes = response.headers.get("X-OAuth-Scopes")
+                if scopes is not None and not {"public_repo", "repo"}.intersection(
+                    scopes.replace(" ", "").split(",")
+                ):
+                    raise RuntimeError(
+                        "Cloud token lacks public repository write access"
+                    )
             return json.load(response)
     except HTTPError as exc:
         if optional and exc.code == 404:
@@ -67,18 +78,6 @@ def run(today):
                 raise RuntimeError("Existing non-fork at " + name)
             fork = api(target)
             verify(fork, project)
-            # Migrate the original fork label once, leaving later manual edits intact.
-            if (
-                TOKEN
-                and source == "karpathy/micrograd"
-                and fork.get("description")
-                == "Contribution fork of karpathy/micrograd • Fixes one-shot iterator inputs across neurons and tests outputs, gradients and remaining values."
-            ):
-                label = "Piyush Upadhyay · Contribution to karpathy/micrograd · PR #138 shares iterator inputs across neurons and checks the gradients."
-                result = api(target, {"description": label}, method="PATCH")
-                if result.get("description") != label:
-                    raise RuntimeError("Fork description update failed")
-                print("Verified fork metadata write on", target)
             timestamp = datetime.fromisoformat(names[name.lower()]["created_at"])
             if timestamp.astimezone(IST).date() == today:
                 completed_today = True
@@ -124,7 +123,7 @@ def run(today):
         api(
             target,
             {
-                "description": "Learning fork of "
+                "description": "Piyush Upadhyay · Learning fork of "
                 + source
                 + " • Goal: "
                 + project["goal"]
