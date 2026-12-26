@@ -102,3 +102,48 @@ class ReadOnlyAuditTest(TestCase):
             with self.assertRaisesRegex(RuntimeError, "read-only"):
                 portfolio.run(portfolio.START)
             call.assert_not_called()
+
+
+class RetryTest(TestCase):
+    def test_resume_after_lost_fork_response(self):
+        import tempfile
+        from pathlib import Path
+        import json
+
+        project = portfolio.PROJECTS[1]
+        fork = dict(
+            parent=dict(id=project["id"]),
+            owner=dict(login=portfolio.OWNER),
+            private=False,
+            html_url="example",
+        )
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(
+            portfolio.os.environ, {"RUNNER_TEMP": tmp}
+        ), patch.object(portfolio, "TOKEN", "test-only"), patch.object(
+            portfolio, "api"
+        ) as api, patch.object(
+            portfolio.time, "sleep"
+        ):
+            Path(tmp, "pending-fork.json").write_text(
+                json.dumps([project["project"], "/commits/master", "abc"])
+            )
+            api.side_effect = [
+                {"login": portfolio.OWNER},
+                fork,
+                fork,
+                {"sha": "abc"},
+                {},
+            ]
+            portfolio.run(portfolio.START + timedelta(days=3))
+            self.assertEqual(api.call_args.kwargs["method"], "PATCH")
+            self.assertFalse(
+                any(c.args[0].endswith("/forks") for c in api.call_args_list)
+            )
+
+    def test_crossing_midnight_does_not_advance(self):
+        with patch.dict(portfolio.os.environ, {"RUN_DAY": "20261226"}), patch.object(
+            portfolio, "api"
+        ) as api:
+            with self.assertRaisesRegex(RuntimeError, "midnight"):
+                portfolio.run(portfolio.START + timedelta(days=4))
+            api.assert_not_called()

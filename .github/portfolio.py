@@ -56,9 +56,42 @@ def verify(fork, project):
         raise RuntimeError("Fork parent or ownership mismatch. No changes made.")
 
 
+def finish_fork(project, branch, sha):
+    source = project["project"]
+    target = "repos/" + OWNER + "/" + source.split("/")[1]
+    for _ in range(12):
+        time.sleep(5)
+        fork = api(target, optional=True)
+        if fork:
+            verify(fork, project)
+            head = api(target + branch, optional=True)
+            if head and head["sha"] == sha:
+                break
+    else:
+        raise RuntimeError("Could not verify the fork commit")
+    api(
+        target,
+        {
+            "description": "Piyush Upadhyay · Learning fork of "
+            + source
+            + " • Goal: "
+            + project["goal"]
+        },
+        method="PATCH",
+    )
+    print("Verified", fork["html_url"], sha)
+
+
 def run(today):
     if not START <= today <= END:
         return
+    if os.getenv("RUN_DAY", today.strftime("%Y%m%d")) != today.strftime("%Y%m%d"):
+        raise RuntimeError("Retry crossed midnight in India. Refusing to advance.")
+    pending = (
+        Path(os.environ["RUNNER_TEMP"]) / "pending-fork.json"
+        if TOKEN and os.getenv("RUNNER_TEMP")
+        else None
+    )
     # December 24 and 25 were missed. Keep the original project order.
     day = 1 + max(0, (today - date(2026, 12, 25)).days)
     if TOKEN:
@@ -69,6 +102,14 @@ def run(today):
         if not os.getenv("AUDIT_TOKEN"):
             raise RuntimeError("Missing read-only GitHub Actions audit token")
         print("Read-only authenticated audit", flush=True)
+    # A timed-out POST may already have created the fork. Resume that
+    # exact project, including commit verification and the About update.
+    if pending and pending.exists():
+        source, branch, sha = json.loads(pending.read_text())
+        project = next(p for p in PROJECTS[:day] if p["project"] == source)
+        if api("repos/" + OWNER + "/" + source.split("/")[1], optional=True):
+            finish_fork(project, branch, sha)
+            return
     existing = api("users/" + OWNER + "/repos?type=owner&per_page=100&sort=created")
     names = {repo["name"].lower(): repo for repo in existing}
     created = any(
@@ -117,28 +158,12 @@ def run(today):
             raise RuntimeError("Name conflict")
         branch = "/commits/" + upstream["default_branch"]
         sha = api("repos/" + source + branch)["sha"]
+        if pending:
+            if pending.exists() and json.loads(pending.read_text())[0] != source:
+                raise RuntimeError("Pending fork changed during retry")
+            pending.write_text(json.dumps([source, branch, sha]))
         api("repos/" + source + "/forks", {"default_branch_only": True})
-        for _ in range(12):
-            time.sleep(5)
-            fork = api(target, optional=True)
-            if fork:
-                verify(fork, project)
-                head = api(target + branch, optional=True)
-                if head and head["sha"] == sha:
-                    break
-        else:
-            raise RuntimeError("Could not verify the fork commit")
-        api(
-            target,
-            {
-                "description": "Piyush Upadhyay · Learning fork of "
-                + source
-                + " • Goal: "
-                + project["goal"]
-            },
-            method="PATCH",
-        )
-        print("Verified", fork["html_url"], sha)
+        finish_fork(project, branch, sha)
         return
     print("All scheduled projects present through day", day)
 
