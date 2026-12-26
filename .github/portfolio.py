@@ -19,8 +19,10 @@ TOKEN = os.getenv("PORTFOLIO_TOKEN")
 
 def api(path, data=None, method=None, optional=False):
     headers = {"Accept": "application/vnd.github+json"}
-    if TOKEN:
-        headers["Authorization"] = "Bearer " + TOKEN
+    read_only = data is None and method in (None, "GET")
+    credential = TOKEN or (os.getenv("AUDIT_TOKEN") if read_only else None)
+    if credential:
+        headers["Authorization"] = "Bearer " + credential
     body = json.dumps(data).encode() if data else None
     request = Request(
         "https://api.github.com/" + path, data=body, headers=headers, method=method
@@ -63,6 +65,10 @@ def run(today):
         if api("user")["login"] != OWNER:
             raise RuntimeError("Wrong account")
         print("Authenticated as", OWNER, flush=True)
+    elif os.getenv("AUDIT") == "true":
+        if not os.getenv("AUDIT_TOKEN"):
+            raise RuntimeError("Missing read-only GitHub Actions audit token")
+        print("Read-only authenticated audit", flush=True)
     existing = api("users/" + OWNER + "/repos?type=owner&per_page=100&sort=created")
     names = {repo["name"].lower(): repo for repo in existing}
     created = any(

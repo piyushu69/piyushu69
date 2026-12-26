@@ -79,3 +79,26 @@ class PermissionTest(TestCase):
     def test_read_only_token(self):
         with self.assertRaisesRegex(RuntimeError, "write access"):
             self.query("read:user")
+
+
+class ReadOnlyAuditTest(TestCase):
+    def test_authenticated_audit_cannot_create_missing_fork(self):
+        import io
+
+        with patch.object(portfolio, "TOKEN", None), patch.dict(
+            portfolio.os.environ, {"AUDIT": "true", "AUDIT_TOKEN": "test-only"}
+        ), patch.object(portfolio, "urlopen", return_value=io.BytesIO(b"[]")) as call:
+            with self.assertRaisesRegex(RuntimeError, "Missing scheduled fork"):
+                portfolio.run(portfolio.START)
+            call.assert_called_once()
+            request = call.call_args.args[0]
+            self.assertEqual(request.get_method(), "GET")
+            self.assertEqual(request.get_header("Authorization"), "Bearer test-only")
+
+    def test_no_anonymous_audit(self):
+        with patch.object(portfolio, "TOKEN", None), patch.dict(
+            portfolio.os.environ, {"AUDIT": "true", "AUDIT_TOKEN": ""}
+        ), patch.object(portfolio, "urlopen") as call:
+            with self.assertRaisesRegex(RuntimeError, "read-only"):
+                portfolio.run(portfolio.START)
+            call.assert_not_called()
