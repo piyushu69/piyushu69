@@ -13,61 +13,91 @@ jobs:
   window:
     if: github.repository == 'piyushu69/piyushu69' && github.event.repository.private == false && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
     outputs:
       active: ${{ steps.dates.outputs.active }}
+      today: ${{ steps.dates.outputs.today }}
     steps:
+      - &prepare
+        name: Prepare bounded retries
+        run: |
+          cat > "$RUNNER_TEMP/retry" <<'RETRY'
+          set -eu
+          limit=$1
+          shift
+          for delay in 0 30 90; do
+            if (( delay )); then
+              echo "Retrying $1 in ${delay}s after exit $rc" >&2
+              sleep "$delay"
+            fi
+            if timeout -k 10s "$limit" "$@"; then exit 0; else rc=$?; fi
+          done
+          echo "All three attempts failed for $1" >&2
+          exit "$rc"
+          RETRY
       - id: dates
         run: |
-          today=$(TZ=Asia/Kolkata date +%Y%m%d)
+          today=$(TZ=Asia/Kolkata bash "$RUNNER_TEMP/retry" 10s date +%Y%m%d)
+          [[ "$today" =~ ^[0-9]{8}$ ]]
+          echo "today=$today" >> "$GITHUB_OUTPUT"
           if (( today >= 20261223 && today <= 20270123 )); then echo 'active=yes' >> "$GITHUB_OUTPUT"; fi
   roadmap:
     needs: window
     if: needs.window.outputs.active == 'yes'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 18
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
+      - *prepare
+      - name: Fetch the exact public workflow revision
+        run: |
+          bash "$RUNNER_TEMP/retry" 60s bash -euc '
+            git init -q
+            git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+            git checkout -q --detach "$GITHUB_SHA"
+          '
       - name: Verify scheduled project and report missing work
         env:
           PORTFOLIO_TOKEN: ${{ github.event_name == 'schedule' && !startsWith(github.event.schedule, '30 5 ') && secrets.PORTFOLIO_TOKEN || '' }}
           AUDIT_TOKEN: ${{ github.token }}
           AUDIT: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.schedule, '30 5 ') }}
+          RUN_DAY: ${{ needs.window.outputs.today }}
         run: |
-          if [[ "$AUDIT" == true ]]; then
-            unset PORTFOLIO_TOKEN
-          elif [[ -z "$PORTFOLIO_TOKEN" && "$GITHUB_EVENT_NAME" == schedule ]]; then
-            echo 'Local fork fallback. Verifying at 11 AM IST.'
-            exit 0
-          fi
-          python3 .github/portfolio.py
+          bash "$RUNNER_TEMP/retry" 180s python3 .github/portfolio.py
   verify:
     needs: window
     if: needs.window.outputs.active == 'yes' && !startsWith(github.event.schedule, '30 5 ')
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 36
     steps:
+      - *prepare
       - name: Check public pull requests and review status
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cat > "$RUNNER_TEMP/reviews" <<'SCRIPT'
           set -euo pipefail
-          echo '## Upstream pull requests' >> "$GITHUB_STEP_SUMMARY"
-          gh api repos/Adi-3108/AgentsSwarm/pulls/10 --jq '"[AgentsSwarm #10](\(.html_url)) · \(if .merged then "merged" else .state end) · \(.review_comments) inline comments"' >> "$GITHUB_STEP_SUMMARY"
-          gh api -X GET search/issues -f q='is:public is:pr is:open author:piyushu69' --jq '.items[] | "- \(.html_url) · updated \(.updated_at)"' >> "$GITHUB_STEP_SUMMARY"
+          echo '## Upstream pull requests'
+          gh api repos/Adi-3108/AgentsSwarm/pulls/10 --jq '"[AgentsSwarm #10](\(.html_url)) · \(if .merged then "merged" else .state end) · \(.review_comments) inline comments"'
+          gh api -X GET search/issues -f q='is:public is:pr is:open author:piyushu69' --jq '.items[] | "- \(.html_url) · updated \(.updated_at)"'
+          SCRIPT
+          bash "$RUNNER_TEMP/retry" 45s bash "$RUNNER_TEMP/reviews" >> "$GITHUB_STEP_SUMMARY"
       - name: Run portfolio tests and benchmarks
         run: |
           set -euo pipefail
+          cat > "$RUNNER_TEMP/benchmark" <<'SCRIPT'
+          set -euo pipefail
+          cd "$(mktemp -d)"
+          git clone --depth=1 --branch main "https://github.com/piyushu69/$1.git" project
+          cd project
+          python3 -m venv .venv
+          if test -f requirements.txt; then .venv/bin/pip install -q -r requirements.txt; fi
+          .venv/bin/python -m unittest -v
+          .venv/bin/python bench.py | tee result.txt
+          echo "### $1 · $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          cat result.txt >> "$GITHUB_STEP_SUMMARY"
+          SCRIPT
+          failed=0
           for repo in approval-ledger evidence-search iris-serve; do
-            git clone --depth=1 --branch main "https://github.com/piyushu69/$repo.git"
-            (
-              cd "$repo"
-              python3 -m venv .venv
-              if test -f requirements.txt; then .venv/bin/pip install -q -r requirements.txt; fi
-              .venv/bin/python -m unittest -v
-              echo "### $repo · $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
-              .venv/bin/python bench.py | tee -a "$GITHUB_STEP_SUMMARY"
-            )
+            bash "$RUNNER_TEMP/retry" 120s bash "$RUNNER_TEMP/benchmark" "$repo" || failed=1
           done
+          exit "$failed"
