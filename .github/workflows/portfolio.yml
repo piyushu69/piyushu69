@@ -32,8 +32,9 @@ jobs:
           persist-credentials: false
       - name: Verify scheduled project and report missing work
         env:
-          PORTFOLIO_TOKEN: ${{ secrets.PORTFOLIO_TOKEN }}
-          AUDIT: ${{ startsWith(github.event.schedule, '30 5 ') }}
+          PORTFOLIO_TOKEN: ${{ github.event_name == 'schedule' && !startsWith(github.event.schedule, '30 5 ') && secrets.PORTFOLIO_TOKEN || '' }}
+          AUDIT_TOKEN: ${{ github.token }}
+          AUDIT: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.schedule, '30 5 ') }}
         run: |
           if [[ "$AUDIT" == true ]]; then
             unset PORTFOLIO_TOKEN
